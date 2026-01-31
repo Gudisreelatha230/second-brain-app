@@ -1,16 +1,64 @@
-# React + Vite
+import { useState } from "react";
+import "./App.css";
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+function App() {
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [tags, setTags] = useState("");
+  const [notes, setNotes] = useState([]);
 
-Currently, two official plugins are available:
+  const handleSaveNote = () => {
+    if (!title || !content) return;
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+    const newNote = {
+      id: Date.now(),
+      title,
+      content,
+      tags: tags.split(",").map(t => t.trim()),
+    };
 
-## React Compiler
+    setNotes([...notes, newNote]);
+    setTitle("");
+    setContent("");
+    setTags("");
+  };
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+  return (
+    <div className="app">
+      <h1>Second Brain App</h1>
 
-## Expanding the ESLint configuration
+      <input
+        placeholder="Title"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+      />
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+      <textarea
+        placeholder="Content"
+        value={content}
+        onChange={(e) => setContent(e.target.value)}
+      />
+
+      <input
+        placeholder="Tags (comma separated)"
+        value={tags}
+        onChange={(e) => setTags(e.target.value)}
+      />
+
+      <button onClick={handleSaveNote}>Save Note</button>
+
+      <h2>Notes</h2>
+      {notes.length === 0 && <p>No notes yet</p>}
+
+      {notes.map((note) => (
+        <div key={note.id} className="note">
+          <h3>{note.title}</h3>
+          <p>{note.content}</p>
+          <small>{note.tags.join(", ")}</small>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default App;
